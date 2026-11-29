@@ -1,5 +1,9 @@
 const loginDomain = 'login.aprevo.invalid';
 
+export function isLegacyAccountEmail(email: string | null): boolean {
+  return email?.toLowerCase().endsWith(`@${loginDomain}`) ?? false;
+}
+
 /** Convert a username to the legacy synthetic email used by older accounts. */
 export function usernameToEmail(input: string): string | null {
   const username = input.trim().toLowerCase();

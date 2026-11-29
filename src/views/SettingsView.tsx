@@ -1,5 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import {
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  reload,
+  updateProfile,
+  verifyBeforeUpdateEmail,
+} from 'firebase/auth';
+import { FirebaseError } from 'firebase/app';
 import { useApp } from '../context/AppContext';
+import { accountUsername, isLegacyAccountEmail, isValidEmail } from '../services/accountName';
+import { firebaseAuth } from '../services/firebase';
 import {
   User,
   Sun,
@@ -31,6 +41,78 @@ export const SettingsView: React.FC = () => {
   const [userName, setUserName] = useState<string>(settings.userName);
   const [dailyGoalMinutes, setDailyGoalMinutes] = useState<number>(settings.dailyGoalMinutes);
   const [showClearConfirm, setShowClearConfirm] = useState<boolean>(false);
+  const [accountEmail, setAccountEmail] = useState(firebaseAuth?.currentUser?.email ?? null);
+  const [newEmail, setNewEmail] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [confirmationEmail, setConfirmationEmail] = useState('');
+  const [emailError, setEmailError] = useState('');
+
+  useEffect(() => {
+    const user = firebaseAuth?.currentUser;
+    if (!user || !isLegacyAccountEmail(user.email)) return;
+    let active = true;
+    const refreshEmail = async () => {
+      try {
+        await reload(user);
+        if (active && firebaseAuth?.currentUser === user) setAccountEmail(user.email);
+      } catch {
+        // A later focus or sign-in can refresh the account after a network failure.
+      }
+    };
+    void refreshEmail();
+    window.addEventListener('focus', refreshEmail);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', refreshEmail);
+    };
+  }, []);
+
+  const handleRegisterEmail = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const user = firebaseAuth?.currentUser;
+    if (!user || sendingEmail) return;
+
+    const email = newEmail.trim();
+    setEmailError('');
+    setConfirmationEmail('');
+    if (!isValidEmail(email) || isLegacyAccountEmail(email)) {
+      setEmailError('Informe um endereço de e-mail válido.');
+      return;
+    }
+
+    setSendingEmail(true);
+    try {
+      await reload(user);
+      const previousEmail = user.email;
+      setAccountEmail(previousEmail);
+      if (!previousEmail || !isLegacyAccountEmail(previousEmail) || firebaseAuth?.currentUser !== user) return;
+
+      await reauthenticateWithCredential(user, EmailAuthProvider.credential(previousEmail, currentPassword));
+      if (!user.displayName) await updateProfile(user, { displayName: accountUsername(previousEmail) });
+      await verifyBeforeUpdateEmail(user, email);
+      setConfirmationEmail(email);
+    } catch (error) {
+      const code = error instanceof FirebaseError ? error.code : '';
+      switch (code) {
+        case 'auth/invalid-credential':
+        case 'auth/wrong-password':
+          setEmailError('Confira sua senha atual e tente novamente.');
+          break;
+        case 'auth/email-already-in-use':
+          setEmailError('Este e-mail já está cadastrado em outra conta.');
+          break;
+        case 'auth/too-many-requests':
+          setEmailError('Muitas tentativas. Aguarde um pouco e tente novamente.');
+          break;
+        default:
+          setEmailError('Não foi possível enviar a confirmação. Tente novamente.');
+      }
+    } finally {
+      setCurrentPassword('');
+      setSendingEmail(false);
+    }
+  };
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,6 +157,34 @@ export const SettingsView: React.FC = () => {
             Sair da conta
           </button>}
         </div>
+        {accountName !== null && isLegacyAccountEmail(accountEmail) && (
+          <form onSubmit={handleRegisterEmail} className="mt-4 space-y-3 border-t border-[#383838] pt-4">
+            <div>
+              <h4 className="text-sm font-semibold text-white">Cadastrar e-mail</h4>
+              <p className="mt-1 text-sm text-slate-300">Após confirmar o endereço pelo link, use seu e-mail para entrar na conta e recuperar a senha.</p>
+            </div>
+            <label className="block text-sm text-slate-300">
+              E-mail
+              <input type="email" autoComplete="email" required maxLength={254} value={newEmail}
+                onChange={(event) => setNewEmail(event.target.value)} disabled={sendingEmail}
+                className="mt-1 block w-full rounded-xl border border-neutral-700 bg-[#1b1b1b] px-3 py-2 text-white" />
+            </label>
+            <label className="block text-sm text-slate-300">
+              Senha atual
+              <input type="password" autoComplete="current-password" required value={currentPassword}
+                onChange={(event) => setCurrentPassword(event.target.value)} disabled={sendingEmail}
+                className="mt-1 block w-full rounded-xl border border-neutral-700 bg-[#1b1b1b] px-3 py-2 text-white" />
+            </label>
+            <button type="submit" disabled={sendingEmail} className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
+              {sendingEmail ? 'Enviando…' : 'Enviar link de confirmação'}
+            </button>
+            {emailError && <p role="alert" className="text-sm text-red-300">{emailError}</p>}
+            {confirmationEmail && <p role="status" className="break-all text-sm text-slate-300">Enviamos um link para {confirmationEmail}. Abra o link para concluir o cadastro.</p>}
+          </form>
+        )}
+        {accountName !== null && accountEmail && !isLegacyAccountEmail(accountEmail) && (
+          <p className="mt-4 break-all border-t border-[#383838] pt-4 text-sm text-slate-300">E-mail cadastrado <strong>{accountEmail}</strong></p>
+        )}
         {hasLegacyData && (
           <div className="mt-4 border-t border-[#383838] pt-4">
             <p className="text-sm text-slate-300">Há estudos salvos neste navegador antes da criação de contas.</p>

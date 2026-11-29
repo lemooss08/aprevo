@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accountUsername, usernameToEmail, isValidUsername, isValidEmail } from './accountName';
+import { accountUsername, usernameToEmail, isValidUsername, isValidEmail, isLegacyAccountEmail } from './accountName';
 
 describe('account username', () => {
   it('normalizes case and surrounding whitespace for login and registration', () => {
@@ -49,4 +49,10 @@ describe('isValidEmail', () => {
     expect(isValidEmail('missing@')).toBe(false);
     expect(isValidEmail('')).toBe(false);
   });
+});
+
+it('distinguishes a legacy login address from a real email', () => {
+  expect(isLegacyAccountEmail(usernameToEmail('estudante'))).toBe(true);
+  expect(isLegacyAccountEmail('estudante@exemplo.com')).toBe(false);
+  expect(isLegacyAccountEmail(null)).toBe(false);
 });
