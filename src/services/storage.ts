@@ -9,14 +9,18 @@ const STORAGE_KEYS = {
 };
 
 export const DEFAULT_SUBJECT_COLORS = [
-  '#8b5cf6', // Violeta APREVO
-  '#3b82f6', // Azul
-  '#06b6d4', // Ciano
-  '#10b981', // Esmeralda
-  '#f59e0b', // Âmbar
-  '#ef4444', // Vermelho
-  '#ec4899', // Rosa
-  '#6366f1', // Índigo
+  { name: 'Violeta', value: '#8b5cf6' },
+  { name: 'Azul', value: '#3b82f6' },
+  { name: 'Ciano', value: '#06b6d4' },
+  { name: 'Esmeralda', value: '#10b981' },
+  { name: 'Âmbar', value: '#f59e0b' },
+  { name: 'Vermelho', value: '#ef4444' },
+  { name: 'Rosa', value: '#ec4899' },
+  { name: 'Índigo', value: '#6366f1' },
+  { name: 'Laranja', value: '#f97316' },
+  { name: 'Verde-lima', value: '#84cc16' },
+  { name: 'Lavanda', value: '#c4b5fd' },
+  { name: 'Marrom', value: '#a16242' },
 ];
 
 export const DEFAULT_SETTINGS: UserSettings = {

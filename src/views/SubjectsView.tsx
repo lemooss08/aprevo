@@ -24,13 +24,13 @@ export const SubjectsView: React.FC = () => {
 
   // Form states
   const [name, setName] = useState<string>('');
-  const [color, setColor] = useState<string>(DEFAULT_SUBJECT_COLORS[0]);
+  const [color, setColor] = useState<string>(DEFAULT_SUBJECT_COLORS[0].value);
   const [description, setDescription] = useState<string>('');
 
   const openCreateModal = () => {
     setEditingSubject(null);
     setName('');
-    setColor(DEFAULT_SUBJECT_COLORS[Math.floor(Math.random() * DEFAULT_SUBJECT_COLORS.length)]);
+    setColor(DEFAULT_SUBJECT_COLORS[Math.floor(Math.random() * DEFAULT_SUBJECT_COLORS.length)].value);
     setDescription('');
     setIsModalOpen(true);
   };
@@ -117,15 +117,10 @@ export const SubjectsView: React.FC = () => {
                 <div>
                   {/* Top bar with color pill and action buttons */}
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="w-3.5 h-3.5 rounded-full ring-2 ring-white/10"
-                        style={{ backgroundColor: sub.color }}
-                      />
-                      <span className="text-[11px] font-mono text-slate-400 uppercase">
-                        {sub.color}
-                      </span>
-                    </div>
+                    <span
+                      className="w-3.5 h-3.5 rounded-full ring-2 ring-white/10"
+                      style={{ backgroundColor: sub.color }}
+                    />
 
                     <div className="flex items-center gap-1">
                       <button
@@ -207,27 +202,30 @@ export const SubjectsView: React.FC = () => {
               Cor de Destaque
             </label>
             <div className="flex items-center gap-2 flex-wrap mb-2">
-              {DEFAULT_SUBJECT_COLORS.map((c) => (
+              {DEFAULT_SUBJECT_COLORS.map(({ name, value }) => (
                 <button
                   type="button"
-                  key={c}
-                  onClick={() => setColor(c)}
+                  key={value}
+                  title={name}
+                  aria-label={name}
+                  aria-pressed={color === value}
+                  onClick={() => setColor(value)}
                   className="w-8 h-8 rounded-full flex items-center justify-center transition-transform hover:scale-110 relative"
-                  style={{ backgroundColor: c }}
+                  style={{ backgroundColor: value }}
                 >
-                  {color === c && <Check className="w-4 h-4 text-white stroke-[3]" />}
+                  {color === value && <Check className="w-4 h-4 text-white stroke-[3] drop-shadow" />}
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-2">
+            <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="color"
                 value={color}
                 onChange={(e) => setColor(e.target.value)}
                 className="w-9 h-9 rounded-lg bg-transparent border-0 cursor-pointer"
               />
-              <span className="text-xs font-mono text-slate-400">{color}</span>
-            </div>
+              <span className="text-xs text-slate-400">Cor personalizada</span>
+            </label>
           </div>
 
           <div>
