@@ -135,7 +135,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewStudy }) 
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[1.65fr_1fr_1fr_1fr]">
+      <div className="grid grid-cols-2 gap-3 max-sm:[&>section:first-child]:col-span-2 max-sm:[&>section:last-child]:col-span-2 xl:grid-cols-[1.65fr_1fr_1fr_1fr]">
         <section className={cardClass}>
           <h3 className={metricLabel}><Clock size={20} />Tempo hoje</h3>
           <p className="mt-3 text-4xl font-bold tracking-tight tabular-nums">{formatSecondsToHMS(todaySeconds)}</p>

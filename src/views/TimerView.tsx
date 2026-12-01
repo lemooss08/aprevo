@@ -79,7 +79,7 @@ export const TimerView: React.FC = () => {
       <div className={activeTimer ? '' : 'grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'}>
         <section className={card + ' flex flex-col bg-[radial-gradient(ellipse_at_center,rgba(139,92,246,0.09),transparent_72%)]'}>
           <h2 className={heading}><Clock className="text-violet-500" />Cronômetro</h2>
-          <div className="flex min-h-48 flex-1 flex-col items-center justify-center gap-4 py-6 text-center">
+          <div className="flex min-h-32 flex-1 flex-col items-center justify-center gap-3 py-4 text-center sm:min-h-48 sm:gap-4 sm:py-6">
             <p role="timer" aria-label="Tempo decorrido" className="text-[clamp(2.4rem,4.5vw,5rem)] font-bold leading-none tracking-tight tabular-nums">
               {formatSecondsToHMS(timerSeconds)}
             </p>

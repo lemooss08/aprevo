@@ -6,6 +6,7 @@ import { MobileNav } from './components/MobileNav';
 import { ToastContainer } from './components/ToastContainer';
 import { StudyModal } from './components/StudyModal';
 import { AccountGate } from './components/AccountGate';
+import { ReleaseNotice } from './components/ReleaseNotice';
 import { DashboardView } from './views/DashboardView';
 import { TimerView } from './views/TimerView';
 import { StudyLogsView } from './views/StudyLogsView';
@@ -77,6 +78,8 @@ const MainLayout: React.FC = () => {
 
 export function App() {
   return (
+    <>
+    <ReleaseNotice />
     <AccountGate>
       {(user) => (
         <AppProvider key={user?.uid ?? 'local'} user={user}>
@@ -84,6 +87,7 @@ export function App() {
         </AppProvider>
       )}
     </AccountGate>
+    </>
   );
 }
 
