@@ -5,10 +5,15 @@ import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 export const ToastContainer: React.FC = () => {
   const { toasts, removeToast } = useApp();
 
-  if (toasts.length === 0) return null;
-
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+    <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 ml-auto flex max-w-sm flex-col gap-2 pointer-events-none md:inset-x-auto md:right-5 md:bottom-5 md:w-full">
+      {(['polite', 'assertive'] as const).map(priority => (
+        <div key={priority} className="sr-only" aria-live={priority} aria-relevant="additions">
+          {toasts.filter(toast => (toast.type === 'error') === (priority === 'assertive')).map(toast => (
+            <p key={toast.id}>{toast.title} {toast.message}</p>
+          ))}
+        </div>
+      ))}
       {toasts.map((toast) => {
         const isSuccess = toast.type === 'success';
         const isError = toast.type === 'error';
@@ -30,7 +35,7 @@ export const ToastContainer: React.FC = () => {
               {!isSuccess && !isError && <Info className="w-5 h-5 text-violet-400" />}
             </div>
 
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 break-words">
               <h4 className="text-sm font-semibold tracking-tight">{toast.title}</h4>
               {toast.message && <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">{toast.message}</p>}
             </div>

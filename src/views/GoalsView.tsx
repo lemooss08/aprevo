@@ -42,8 +42,18 @@ export const GoalsView: React.FC = () => {
   const isWeeklyGoalAchieved = weekSeconds >= weeklyGoalSeconds && weeklyGoalSeconds > 0;
 
   const todayKey = now.toDateString();
+  const studyDays = useMemo(() => new Set(sessions.map(session => new Date(session.startedAt).toDateString())), [sessions]);
+  const hasThreeDayStreak = useMemo(() => {
+    for (const day of studyDays) {
+      const previous = new Date(day);
+      previous.setDate(previous.getDate() - 1);
+      if (!studyDays.has(previous.toDateString())) continue;
+      previous.setDate(previous.getDate() - 1);
+      if (studyDays.has(previous.toDateString())) return true;
+    }
+    return false;
+  }, [studyDays]);
   const currentStreak = useMemo(() => {
-    const studyDays = new Set(sessions.map((session) => new Date(session.startedAt).toDateString()));
     const checkDate = new Date(todayKey);
     if (!studyDays.has(todayKey)) checkDate.setDate(checkDate.getDate() - 1);
 
@@ -53,7 +63,7 @@ export const GoalsView: React.FC = () => {
       checkDate.setDate(checkDate.getDate() - 1);
     }
     return streak;
-  }, [sessions, todayKey]);
+  }, [studyDays, todayKey]);
 
   const handleSaveGoals = (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,7 +91,7 @@ export const GoalsView: React.FC = () => {
     {
       title: 'Constância de Foco',
       desc: 'Alcançou 3 dias consecutivos de estudo',
-      unlocked: currentStreak >= 3 || sessions.length >= 5,
+      unlocked: hasThreeDayStreak,
       icon: Flame,
     },
     {

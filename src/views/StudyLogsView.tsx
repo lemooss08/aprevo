@@ -87,6 +87,7 @@ export const StudyLogsView: React.FC<StudyLogsViewProps> = ({ onOpenCreate }) =>
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
           <input
             type="text"
+            aria-label="Buscar nos estudos"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Buscar por tópico, resumo ou anotação..."
@@ -98,6 +99,7 @@ export const StudyLogsView: React.FC<StudyLogsViewProps> = ({ onOpenCreate }) =>
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Matéria filter */}
           <select
+            aria-label="Filtrar por matéria"
             value={selectedSubjectFilter}
             onChange={(e) => setSelectedSubjectFilter(e.target.value)}
             className="px-3 py-2 rounded-xl bg-[#2c2c2c] border border-[#414141] text-xs text-white focus:outline-none focus:border-brand-500 transition-colors"
@@ -112,6 +114,7 @@ export const StudyLogsView: React.FC<StudyLogsViewProps> = ({ onOpenCreate }) =>
 
           {/* Período filter */}
           <select
+            aria-label="Filtrar por período"
             value={selectedPeriodFilter}
             onChange={(e) => setSelectedPeriodFilter(e.target.value)}
             className="px-3 py-2 rounded-xl bg-[#2c2c2c] border border-[#414141] text-xs text-white focus:outline-none focus:border-brand-500 transition-colors"
