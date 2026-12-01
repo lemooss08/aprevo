@@ -3,13 +3,9 @@ import { useApp } from '../context/AppContext';
 import {
   Play,
   Pause,
-  RotateCcw,
-  Sparkles,
   Clock,
+  BookOpen,
   CheckCircle2,
-  Zap,
-  Target,
-  Flame,
 } from 'lucide-react';
 import { formatSecondsToHMS, formatSecondsToHuman, formatTimeBR, isSameDay } from '../utils/formatters';
 
@@ -35,7 +31,6 @@ export const TimerView: React.FC = () => {
   const [showDiscardConfirm, setShowDiscardConfirm] = useState<boolean>(false);
 
   const activeSubject = subjects.find((s) => s.id === activeTimer?.subjectId);
-  const selectedSubject = subjects.find((s) => s.id === selectedSubjectId);
 
   // Today sessions for inspiration
   const todaySessions = sessions.filter((s) => isSameDay(new Date(s.startedAt), new Date()));
@@ -53,6 +48,7 @@ export const TimerView: React.FC = () => {
 
   const handleFinish = () => {
     finishTimer();
+    setShowDiscardConfirm(false);
   };
 
   const handleConfirmDiscard = () => {
@@ -68,338 +64,91 @@ export const TimerView: React.FC = () => {
     }
   };
 
+  const card = 'min-w-0 rounded-2xl border border-[var(--border-main)] bg-[var(--surface-card)] p-5 sm:p-6';
+  const heading = 'flex items-center gap-3 text-xl font-bold tracking-tight';
+  const field = 'w-full min-w-0 rounded-xl border border-[var(--border-main)] bg-[var(--surface-muted)] px-3 py-2.5 text-sm';
+  const row = 'grid gap-2 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-baseline';
+  const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold';
+  const primary = button + ' bg-indigo-600 text-[#fff] hover:bg-indigo-700 disabled:opacity-50';
+  const secondary = button + ' border border-[var(--border-main)] hover:bg-[var(--surface-muted)]';
+
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      {/* Timer Hero Card */}
-      <div
-        className={`relative overflow-hidden rounded-3xl p-8 sm:p-12 border transition-all duration-300 text-center flex flex-col items-center justify-center ${
-          activeTimer
-            ? isTimerRunning
-              ? 'bg-gradient-to-b from-[#141226] via-[#202020] to-[#1b1b1b] border-brand-500/50 shadow-glow ring-4 ring-brand-500/10'
-              : 'bg-[#222222] border-amber-500/30 shadow-md ring-2 ring-amber-500/10'
-            : 'bg-[#222222] border-[#383838] shadow-sm'
-        }`}
-      >
-        {/* Glow ambient background element */}
-        {activeTimer && isTimerRunning && (
-          <div className="absolute inset-0 bg-brand-600/5 blur-3xl pointer-events-none" />
-        )}
-
-        {/* Status Indicator */}
-        <div className="mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase">
-          {activeTimer ? (
-            isTimerRunning ? (
-              <span className="flex items-center gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 px-3 py-1 rounded-full">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 motion-safe:animate-ping" />
-                Sessão em Andamento
-              </span>
-            ) : (
-              <span className="flex items-center gap-2 bg-amber-500/10 text-amber-400 border border-amber-500/25 px-3 py-1 rounded-full">
-                <span className="w-2 h-2 rounded-full bg-amber-400" />
-                Cronômetro Pausado
-              </span>
-            )
-          ) : (
-            <span className="flex items-center gap-2 bg-[#2c2c2c] text-slate-400 border border-[#383838] px-3.5 py-1.5 rounded-full">
-              <span className="w-2 h-2 rounded-full bg-slate-400" />
-              Pronto para Iniciar
-            </span>
-          )}
-        </div>
-
-        {/* Current Active Info */}
-        {activeTimer && (
-          <div className="mb-6 max-w-lg">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#2e2e2e] border border-[#434343] text-xs mb-2">
-              <span
-                className="w-2.5 h-2.5 rounded-full"
-                style={{ backgroundColor: activeSubject?.color || '#8b5cf6' }}
-              />
-              <span className="font-semibold text-slate-200">{activeSubject?.name}</span>
-            </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight break-words">
-              {activeTimer.topic}
-            </h3>
-            {activeTimer.notes && (
-              <p className="text-xs text-slate-400 mt-1.5 italic max-w-md mx-auto line-clamp-2">
-                "{activeTimer.notes}"
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* Giant Digital Clock Display */}
-        <div className="relative my-4 select-none">
-          <div className="text-6xl sm:text-7xl md:text-8xl font-black font-mono tracking-tight text-white drop-shadow-md">
-            {formatSecondsToHMS(timerSeconds)}
-          </div>
-        </div>
-
-        {/* Timer Control Buttons */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4 z-10">
-          {!activeTimer ? (
-            <a
-              href="#start-form"
-              className="flex items-center gap-2 px-8 py-4 rounded-2xl button-primary font-bold text-sm shadow-glow-sm hover:shadow-glow transition-all duration-200 cursor-pointer active:scale-[0.98] min-h-[44px]"
-            >
-              <Play className="w-4 h-4 fill-current" />
-              <span>Configurar e Iniciar Foco</span>
-            </a>
-          ) : (
-            <>
-              {/* Pause or Resume */}
-              {isTimerRunning ? (
-                <button
-                  onClick={pauseTimer}
-                  className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-md transition-all duration-200 cursor-pointer active:scale-[0.98] min-h-[44px]"
-                >
-                  <Pause className="w-4 h-4 fill-current" />
-                  <span>Pausar</span>
-                </button>
-              ) : (
-                <button
-                  onClick={resumeTimer}
-                  className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md transition-all duration-200 cursor-pointer active:scale-[0.98] min-h-[44px]"
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                  <span>Continuar</span>
-                </button>
-              )}
-
-              {/* Finish Session */}
-              <button
-                onClick={handleFinish}
-                className="flex items-center gap-2 px-6 py-3.5 rounded-2xl button-primary font-bold text-sm shadow-glow-sm transition-all duration-200 cursor-pointer active:scale-[0.98] min-h-[44px]"
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Finalizar e Salvar</span>
-              </button>
-
-              {/* Discard Session */}
-              <button
-                onClick={() => setShowDiscardConfirm(true)}
-                className="flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-[#303030] hover:bg-rose-950/60 hover:text-rose-400 text-slate-400 border border-[#424242] font-semibold text-sm transition-all duration-200 cursor-pointer active:scale-[0.98] min-h-[44px]"
-                title="Descartar sem salvar"
-              >
-                <RotateCcw className="w-4 h-4" />
-                <span className="hidden sm:inline">Descartar</span>
-              </button>
-            </>
-          )}
-        </div>
-
-        {/* Discard Confirmation Prompt */}
-        {showDiscardConfirm && (
-          <div className="mt-6 p-4 rounded-xl bg-rose-950/40 border border-rose-500/30 max-w-md w-full animate-in fade-in">
-            <p className="text-xs text-rose-200 font-medium mb-3">
-              Tem certeza que deseja cancelar? O tempo decorrido não será salvo no histórico.
+    <div className="space-y-5 text-[var(--text-primary)]">
+      <div className={activeTimer ? '' : 'grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'}>
+        <section className={card + ' flex flex-col bg-[radial-gradient(ellipse_at_center,rgba(139,92,246,0.09),transparent_72%)]'}>
+          <h2 className={heading}><Clock className="text-violet-500" />Cronômetro</h2>
+          <div className="flex min-h-48 flex-1 flex-col items-center justify-center gap-4 py-6 text-center">
+            <p role="timer" aria-label="Tempo decorrido" className="text-[clamp(2.4rem,4.5vw,5rem)] font-bold leading-none tracking-tight tabular-nums">
+              {formatSecondsToHMS(timerSeconds)}
             </p>
-            <div className="flex items-center justify-center gap-3">
-              <button
-                onClick={handleConfirmDiscard}
-                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer active:scale-[0.98] min-h-[36px]"
-              >
-                Sim, descartar
-              </button>
-              <button
-                onClick={() => setShowDiscardConfirm(false)}
-                className="px-4 py-2 rounded-lg bg-[#303030] hover:bg-[#3c3c3c] text-slate-300 text-xs font-medium cursor-pointer active:scale-[0.98] min-h-[36px]"
-              >
-                Voltar
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Form Section: Start New Session (when inactive) */}
-      {!activeTimer && (
-        <div id="start-form" className="p-6 sm:p-8 rounded-3xl bg-[#222222] border border-[#383838] shadow-sm">
-          <div className="flex items-center gap-2.5 mb-6">
-            <div className="w-9 h-9 rounded-xl bg-brand-500/10 text-brand-400 flex items-center justify-center">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-white tracking-tight">
-                Iniciar Nova Sessão de Foco
-              </h3>
-              <p className="text-xs text-slate-400">
-                Preencha os detalhes do que vai estudar para acompanhar seu progresso no APREVO
-              </p>
-            </div>
-          </div>
-
-          {/* Quick Preset Focus Modes */}
-          <div className="mb-5 p-3.5 rounded-2xl bg-[#2c2c2c] border border-[#383838]">
-            <span className="text-[11px] font-semibold text-slate-400 block mb-2 uppercase tracking-wider">
-              Modos Rápidos de Estudo (Clique para aplicar):
+            <span className="rounded-full bg-[var(--surface-muted)] px-3.5 py-1.5 text-sm">
+              {activeTimer ? (isTimerRunning ? 'Sessão em andamento' : 'Cronômetro pausado') : 'Pronto para iniciar'}
             </span>
+            {activeTimer && <div className="max-w-full break-words">
+              <p className="font-semibold">{activeTimer.topic}</p>
+              <p className="text-sm text-[var(--text-secondary)]">{activeSubject?.name}</p>
+              {activeTimer.notes && <p className="mt-1 text-sm">{activeTimer.notes}</p>}
+            </div>}
+          </div>
+          {activeTimer && <div className="flex flex-wrap justify-center gap-2">
+            <button className={secondary} onClick={isTimerRunning ? pauseTimer : resumeTimer}>
+              {isTimerRunning ? <Pause size={18} /> : <Play size={18} />}{isTimerRunning ? 'Pausar' : 'Continuar'}
+            </button>
+            <button className={primary} onClick={handleFinish}><CheckCircle2 size={18} />Finalizar e salvar</button>
+            <button className={secondary} onClick={() => setShowDiscardConfirm(true)}>Descartar</button>
+          </div>}
+          {activeTimer && showDiscardConfirm && <div className="mt-4 rounded-xl border border-rose-400/50 p-4 text-center">
+            <p className="mb-2 text-sm">Descartar esta sessão? O tempo decorrido não será salvo.</p>
+            <button className={secondary} onClick={() => setShowDiscardConfirm(false)}>Voltar</button>
+            <button className={button + ' text-rose-700 dark:text-rose-300'} onClick={handleConfirmDiscard}>Sim, descartar</button>
+          </div>}
+        </section>
+        {!activeTimer && <section className={card}>
+          <h2 className={heading}><Play className="text-violet-500" />Nova sessão de foco</h2>
+          {subjects.length === 0 ? <div className="mt-5 space-y-4">
+            <p className="text-sm text-[var(--text-secondary)]">Cadastre uma matéria para iniciar sua primeira sessão.</p>
+            <button className={primary} onClick={() => setActiveTab('subjects')}>Cadastrar matéria</button>
+          </div> : <form onSubmit={handleStart} className="mt-5 space-y-4">
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => applyPreset('Técnica Pomodoro (25m)')}
-                className="px-3 py-1.5 rounded-xl button-secondary text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5"
-              >
-                <Zap className="w-3.5 h-3.5 text-amber-400" />
-                <span>Pomodoro (25m)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset('Deep Work (50m)')}
-                className="px-3 py-1.5 rounded-xl button-secondary text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5"
-              >
-                <Target className="w-3.5 h-3.5 text-brand-400" />
-                <span>Deep Work (50m)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset('Ultra Focus (90m)')}
-                className="px-3 py-1.5 rounded-xl button-secondary text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5"
-              >
-                <Flame className="w-3.5 h-3.5 text-rose-400" />
-                <span>Ultra Focus (90m)</span>
-              </button>
+              {['Pomodoro (25m)', 'Deep Work (50m)', 'Ultra Focus (90m)'].map(preset => (
+                <button type="button" key={preset} className={secondary + ' flex-auto'} onClick={() => applyPreset(preset.startsWith('Pomodoro') ? 'Técnica ' + preset : preset)}>{preset}</button>
+              ))}
             </div>
-          </div>
-
-          {subjects.length === 0 ? (
-            <div className="text-center py-6 bg-[#2c2c2c] rounded-2xl border border-dashed border-[#474747]">
-              <p className="text-sm text-slate-300 font-medium">Você precisa cadastrar ao menos uma matéria.</p>
-              <button
-                onClick={() => setActiveTab('subjects')}
-                className="mt-3 px-4 py-2 rounded-xl button-primary text-xs font-semibold cursor-pointer"
-              >
-                Cadastrar Matérias
-              </button>
+            <div className={row}>
+              <label htmlFor="timer-subject">Matéria</label>
+              <select id="timer-subject" className={field} value={selectedSubjectId} required onChange={e => setSelectedSubjectId(e.target.value)}>
+                {subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
+              </select>
             </div>
-          ) : (
-            <form onSubmit={handleStart} className="space-y-5">
-              {/* Grid: Matéria e Conteúdo */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Select Matéria */}
-                <div>
-                  <label htmlFor="timer-subject" className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Matéria / Disciplina *
-                  </label>
-                  <div className="relative">
-                    <select id="timer-subject"
-                      value={selectedSubjectId}
-                      onChange={(e) => setSelectedSubjectId(e.target.value)}
-                      required
-                      className="w-full px-3.5 py-3 rounded-xl bg-[#2c2c2c] border border-[#414141] text-sm text-white focus:outline-none focus:border-brand-500 transition-colors"
-                    >
-                      {subjects.map((sub) => (
-                        <option key={sub.id} value={sub.id}>
-                          {sub.name}
-                        </option>
-                      ))}
-                    </select>
-                    {selectedSubject && (
-                      <span
-                        className="absolute right-9 top-4 w-3 h-3 rounded-full pointer-events-none"
-                        style={{ backgroundColor: selectedSubject.color }}
-                      />
-                    )}
-                  </div>
-                </div>
-
-                {/* Input Conteúdo */}
-                <div>
-                  <label htmlFor="timer-topic" className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Conteúdo ou Assunto *
-                  </label>
-                  <input id="timer-topic"
-                    type="text"
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    required
-                    placeholder="Ex: Resolução de Exercícios, Leitura do Cap. 4..."
-                    className="w-full px-3.5 py-3 rounded-xl bg-[#2c2c2c] border border-[#414141] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors"
-                  />
-                </div>
-              </div>
-
-              {/* Observações Opcionais */}
-              <div>
-                <label htmlFor="timer-notes" className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  Observações (Opcional)
-                </label>
-                <textarea id="timer-notes"
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Anotações prévias, metas da sessão ou referências de leitura..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#2c2c2c] border border-[#414141] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors resize-none"
-                />
-              </div>
-
-              <div className="pt-2 flex justify-end">
-                <button
-                  type="submit"
-                  disabled={!topic.trim()}
-                  className="w-full sm:w-auto px-8 py-3.5 rounded-xl button-primary disabled:opacity-50 disabled:cursor-not-allowed font-bold text-sm shadow-glow-sm transition-all duration-200 cursor-pointer active:scale-[0.98] min-h-[44px]"
-                >
-                  Começar a Estudar Agora
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
-      )}
-
-      {/* Sessões Concluídas Hoje */}
-      <div className="p-6 rounded-3xl bg-[#222222] border border-[#383838] shadow-sm">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Clock className="w-4 h-4 text-brand-400" />
-              Sessões Realizadas Hoje
-            </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Total hoje:{' '}
-              <span className="font-semibold text-brand-300">
-                {formatSecondsToHuman(todayTotalSeconds)}
-              </span>{' '}
-              em {todaySessions.length} {todaySessions.length === 1 ? 'sessão' : 'sessões'}
-            </p>
-          </div>
-        </div>
-
-        {todaySessions.length === 0 ? (
-          <div className="text-center py-8 text-xs text-slate-500">
-            Nenhuma sessão finalizada hoje ainda. Inicie o cronômetro para começar!
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            {todaySessions.map((s) => {
-              const sub = subjects.find((sb) => sb.id === s.subjectId);
-              return (
-                <div
-                  key={s.id}
-                  className="p-3.5 rounded-xl bg-[#2c2c2c] border border-[#383838] flex items-center justify-between gap-4 card-hover"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className="w-3 h-3 rounded-full shrink-0"
-                      style={{ backgroundColor: sub?.color || '#8b5cf6' }}
-                    />
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white truncate">{s.topic}</p>
-                      <p className="text-[11px] text-slate-400">
-                        {sub?.name || 'Geral'} • {formatTimeBR(s.startedAt)} até {formatTimeBR(s.endedAt)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <span className="text-xs font-mono font-bold text-brand-300 shrink-0">
-                    {formatSecondsToHuman(s.durationSeconds)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        )}
+            <div className={row}>
+              <label htmlFor="timer-topic">Conteúdo ou assunto</label>
+              <input id="timer-topic" className={field} value={topic} required onChange={e => setTopic(e.target.value)} placeholder="O que você vai estudar?" />
+            </div>
+            <div className={row}>
+              <label htmlFor="timer-notes">Observações <span className="text-sm">(opcional)</span></label>
+              <textarea id="timer-notes" rows={3} className={field} value={notes} onChange={e => setNotes(e.target.value)} />
+            </div>
+            <button type="submit" className={primary + ' w-full'} disabled={!topic.trim()}><Play size={18} />Iniciar sessão</button>
+          </form>}
+        </section>}
       </div>
+      <section className={card}>
+        <h2 className={heading}><BookOpen className="text-violet-500" />Sessões realizadas hoje</h2>
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">{formatSecondsToHuman(todayTotalSeconds)} em {todaySessions.length} {todaySessions.length === 1 ? 'sessão' : 'sessões'}</p>
+        {todaySessions.length === 0 ? <p className="mt-5 text-sm text-[var(--text-secondary)]">Nenhuma sessão finalizada hoje.</p> :
+          <table className="mt-5 w-full table-fixed text-left text-xs sm:text-sm">
+            <thead className="border-b border-[var(--border-main)] text-[var(--text-secondary)]"><tr>
+              <th className="w-1/2 pb-2">Conteúdo / Assunto</th><th className="pb-2">Matéria</th><th className="pb-2 text-right">Duração</th>
+            </tr></thead>
+            <tbody>{todaySessions.map(session => (
+              <tr key={session.id} className="border-b border-[var(--border-main)] last:border-0">
+                <td className="break-words py-3 pr-2 font-semibold">{session.topic}<small className="block font-normal text-[var(--text-secondary)]">{formatTimeBR(session.startedAt)} até {formatTimeBR(session.endedAt)}</small></td>
+                <td className="break-words pr-2">{subjects.find(subject => subject.id === session.subjectId)?.name || 'Geral'}</td>
+                <td className="text-right tabular-nums">{formatSecondsToHuman(session.durationSeconds)}</td>
+              </tr>
+            ))}</tbody>
+          </table>}
+      </section>
     </div>
   );
 };
