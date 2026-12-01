@@ -312,34 +312,34 @@ export const GoalsView: React.FC = () => {
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {achievements.map((item, idx) => {
+          {achievements.map((item) => {
             const Icon = item.icon;
             return (
               <div
-                key={idx}
+                key={item.title}
                 className={`p-4 rounded-2xl border transition-all flex items-start gap-3 ${
                   item.unlocked
-                    ? 'bg-[#2b2b2b] border-brand-500/30'
-                    : 'bg-[#222222] border-[#343434] opacity-50'
+                    ? 'bg-[var(--surface-muted)] border-brand-500/40'
+                    : 'bg-[var(--surface-card)] border-[var(--border-main)]'
                 }`}
               >
                 <div
                   className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                     item.unlocked
                       ? 'bg-brand-500/20 text-brand-300 border border-brand-500/30'
-                      : 'bg-neutral-800 text-slate-500'
+                      : 'bg-[var(--surface-muted)] text-[var(--text-muted)]'
                   }`}
                 >
                   <Icon className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h5 className="text-xs font-bold text-white">{item.title}</h5>
+                    <h5 className="text-xs font-bold text-[var(--text-primary)]">{item.title}</h5>
                     {item.unlocked && (
-                      <span className="text-[10px] text-emerald-400 font-semibold">✓</span>
+                      <span className="text-emerald-700 dark:text-emerald-400"><CheckCircle2 size={14} aria-hidden="true" /><span className="sr-only">Desbloqueada</span></span>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">{item.desc}</p>
+                  <p className="text-xs text-[var(--text-secondary)] mt-0.5 leading-snug">{item.desc}</p>
                 </div>
               </div>
             );
