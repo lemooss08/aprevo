@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { getSubjectColorName } from '../services/storage';
 import {
   Play,
   Pause,
@@ -31,6 +32,7 @@ export const TimerView: React.FC = () => {
   const [showDiscardConfirm, setShowDiscardConfirm] = useState<boolean>(false);
 
   const activeSubject = subjects.find((s) => s.id === activeTimer?.subjectId);
+  const selectedSubject = subjects.find(subject => subject.id === selectedSubjectId);
 
   // Today sessions for inspiration
   const todaySessions = sessions.filter((s) => isSameDay(new Date(s.startedAt), new Date()));
@@ -116,9 +118,15 @@ export const TimerView: React.FC = () => {
             </div>
             <div className={row}>
               <label htmlFor="timer-subject">Matéria</label>
-              <select id="timer-subject" className={field} value={selectedSubjectId} required onChange={e => setSelectedSubjectId(e.target.value)}>
+              <div className="min-w-0">
+              <select id="timer-subject" aria-describedby="timer-subject-color" className={field} value={selectedSubjectId} required onChange={e => setSelectedSubjectId(e.target.value)}>
                 {subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
               </select>
+              {selectedSubject && <p id="timer-subject-color" aria-live="polite" className="mt-1.5 flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                <span aria-hidden="true" className="h-3 w-3 rounded-full border border-current" style={{ backgroundColor: selectedSubject.color }} />
+                Cor da matéria: {getSubjectColorName(selectedSubject.color)}
+              </p>}
+              </div>
             </div>
             <div className={row}>
               <label htmlFor="timer-topic">Conteúdo ou assunto</label>

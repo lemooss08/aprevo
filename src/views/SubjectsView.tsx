@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Subject } from '../types';
-import { DEFAULT_SUBJECT_COLORS } from '../services/storage';
+import { DEFAULT_SUBJECT_COLORS, getSubjectColorName } from '../services/storage';
 import {
   FolderKanban,
   Plus,
@@ -199,7 +199,11 @@ export const SubjectsView: React.FC = () => {
 
           <div>
             <p className="block text-xs font-semibold text-slate-300 mb-1.5">
-              Cor de Destaque
+              Cor de destaque
+            </p>
+            <p aria-live="polite" className="mb-2 flex items-center gap-2 text-sm">
+              <span aria-hidden="true" className="h-4 w-4 rounded-full border border-current" style={{ backgroundColor: color }} />
+              Cor selecionada: {getSubjectColorName(color)}
             </p>
             <div className="flex items-center gap-2 flex-wrap mb-2">
               {DEFAULT_SUBJECT_COLORS.map(({ name, value }) => (
@@ -208,12 +212,12 @@ export const SubjectsView: React.FC = () => {
                   key={value}
                   title={name}
                   aria-label={name}
-                  aria-pressed={color === value}
+                  aria-pressed={color.toLowerCase() === value}
                   onClick={() => setColor(value)}
                   className="w-8 h-8 rounded-full flex items-center justify-center transition-transform hover:scale-110 relative"
                   style={{ backgroundColor: value }}
                 >
-                  {color === value && <Check className="w-4 h-4 text-white stroke-[3] drop-shadow" />}
+                  {color.toLowerCase() === value && <Check className="w-4 h-4 rounded-full bg-white p-0.5 text-black stroke-[3]" />}
                 </button>
               ))}
             </div>

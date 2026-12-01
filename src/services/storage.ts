@@ -23,6 +23,10 @@ export const DEFAULT_SUBJECT_COLORS = [
   { name: 'Marrom', value: '#a16242' },
 ];
 
+export function getSubjectColorName(color: string) {
+  return DEFAULT_SUBJECT_COLORS.find(option => option.value === color.toLowerCase())?.name ?? 'Personalizada';
+}
+
 export const DEFAULT_SETTINGS: UserSettings = {
   userName: 'Estudante APREVO',
   theme: 'dark',
