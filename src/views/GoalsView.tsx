@@ -251,43 +251,45 @@ export const GoalsView: React.FC = () => {
 
         <form onSubmit={handleSaveGoals} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="goal-daily" className="block text-xs font-semibold text-slate-300 mb-1.5">
-              Meta Diária (Minutos)
-            </label>
-            <div className="relative">
-              <input id="goal-daily"
-                type="number"
-                min={10}
-                max={1440}
-                step={5}
-                value={dailyMinutesInput}
-                onChange={(e) => setDailyMinutesInput(parseInt(e.target.value) || 0)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#2c2c2c] border border-[#414141] text-sm text-white focus:outline-none focus:border-brand-500"
-              />
-              <span className="absolute right-3.5 top-3 text-xs text-slate-500 font-medium">
-                ({(dailyMinutesInput / 60).toFixed(1)}h)
+            <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+              <label htmlFor="goal-daily" className="text-xs font-semibold text-slate-300">
+                Meta Diária (Minutos)
+              </label>
+              <span id="goal-daily-hours" className="text-xs font-medium text-[var(--text-secondary)]">
+                {(dailyMinutesInput / 60).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h
               </span>
             </div>
+            <input id="goal-daily"
+              aria-describedby="goal-daily-hours"
+              type="number"
+              min={10}
+              max={1440}
+              step={5}
+              value={dailyMinutesInput}
+              onChange={(e) => setDailyMinutesInput(parseInt(e.target.value) || 0)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#2c2c2c] border border-[#414141] text-sm text-white focus:outline-none focus:border-brand-500"
+            />
           </div>
 
           <div>
-            <label htmlFor="goal-weekly" className="block text-xs font-semibold text-slate-300 mb-1.5">
-              Meta Semanal (Minutos)
-            </label>
-            <div className="relative">
-              <input id="goal-weekly"
-                type="number"
-                min={30}
-                max={10080}
-                step={30}
-                value={weeklyMinutesInput}
-                onChange={(e) => setWeeklyMinutesInput(parseInt(e.target.value) || 0)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#2c2c2c] border border-[#414141] text-sm text-white focus:outline-none focus:border-brand-500"
-              />
-              <span className="absolute right-3.5 top-3 text-xs text-slate-500 font-medium">
-                ({(weeklyMinutesInput / 60).toFixed(1)}h)
+            <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+              <label htmlFor="goal-weekly" className="text-xs font-semibold text-slate-300">
+                Meta Semanal (Minutos)
+              </label>
+              <span id="goal-weekly-hours" className="text-xs font-medium text-[var(--text-secondary)]">
+                {(weeklyMinutesInput / 60).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h
               </span>
             </div>
+            <input id="goal-weekly"
+              aria-describedby="goal-weekly-hours"
+              type="number"
+              min={30}
+              max={10080}
+              step={30}
+              value={weeklyMinutesInput}
+              onChange={(e) => setWeeklyMinutesInput(parseInt(e.target.value) || 0)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#2c2c2c] border border-[#414141] text-sm text-white focus:outline-none focus:border-brand-500"
+            />
           </div>
 
           <div className="flex items-end">
