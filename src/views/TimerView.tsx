@@ -142,7 +142,15 @@ export const TimerView: React.FC = () => {
             </tr></thead>
             <tbody>{todaySessions.map(session => (
               <tr key={session.id} className="border-b border-[var(--border-main)] last:border-0">
-                <td className="break-words py-3 pr-2 font-semibold">{session.topic}<small className="block font-normal text-[var(--text-secondary)]">{formatTimeBR(session.startedAt)} até {formatTimeBR(session.endedAt)}</small></td>
+                <td className="break-words py-3 pr-2 font-semibold">
+                  {session.topic}
+                  {session.notes?.trim() && (
+                    <p className="mt-1 whitespace-pre-wrap text-sm font-normal text-[var(--text-secondary)]">
+                      <span className="font-medium">Observação: </span>{session.notes.trim()}
+                    </p>
+                  )}
+                  <small className="block font-normal text-[var(--text-secondary)]">{formatTimeBR(session.startedAt)} até {formatTimeBR(session.endedAt)}</small>
+                </td>
                 <td className="break-words pr-2">{subjects.find(subject => subject.id === session.subjectId)?.name || 'Geral'}</td>
                 <td className="text-right tabular-nums">{formatSecondsToHuman(session.durationSeconds)}</td>
               </tr>
