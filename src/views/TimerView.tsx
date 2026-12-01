@@ -148,7 +148,9 @@ export const TimerView: React.FC = () => {
             <thead className="border-b border-[var(--border-main)] text-[var(--text-secondary)]"><tr>
               <th className="w-1/2 pb-2">Conteúdo / Assunto</th><th className="pb-2">Matéria</th><th className="pb-2 text-right">Duração</th>
             </tr></thead>
-            <tbody>{todaySessions.map(session => (
+            <tbody>{todaySessions.map(session => {
+              const subject = subjects.find(item => item.id === session.subjectId);
+              return (
               <tr key={session.id} className="border-b border-[var(--border-main)] last:border-0">
                 <td className="break-words py-3 pr-2 font-semibold">
                   {session.topic}
@@ -159,10 +161,19 @@ export const TimerView: React.FC = () => {
                   )}
                   <small className="block font-normal text-[var(--text-secondary)]">{formatTimeBR(session.startedAt)} até {formatTimeBR(session.endedAt)}</small>
                 </td>
-                <td className="break-words pr-2">{subjects.find(subject => subject.id === session.subjectId)?.name || 'Geral'}</td>
+                <td className="break-words pr-2">
+                  {subject?.name || 'Geral'}
+                  {subject?.color && (
+                    <span className="mt-1 flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                      <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full border border-current" style={{ backgroundColor: subject.color }} />
+                      <span><span className="sr-only">Cor da matéria: </span>{getSubjectColorName(subject.color)}</span>
+                    </span>
+                  )}
+                </td>
                 <td className="text-right tabular-nums">{formatSecondsToHuman(session.durationSeconds)}</td>
               </tr>
-            ))}</tbody>
+              );
+            })}</tbody>
           </table>}
       </section>
     </div>
