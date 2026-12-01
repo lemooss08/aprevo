@@ -3,20 +3,13 @@ import { useApp } from '../context/AppContext';
 import {
   Clock,
   Calendar as CalendarIcon,
-  Layers,
-  Award,
-  Play,
-  ArrowUpRight,
-  Sparkles,
-  BookOpen,
-  CheckCircle2,
-  TrendingUp,
-  FolderKanban,
+  GraduationCap, Pencil, ChartColumn, Trophy, Play, ArrowUpRight, BookOpen, FolderKanban,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  LabelList,
   XAxis,
   YAxis,
   Tooltip,
@@ -34,16 +27,14 @@ interface DashboardViewProps {
   onOpenNewStudy: () => void;
 }
 
+const cardClass = 'min-w-0 rounded-2xl border border-[var(--border-main)] bg-[var(--surface-card)] p-5';
+const metricLabel = 'flex items-center gap-2.5 text-sm font-medium [&>svg]:shrink-0 [&>svg]:text-violet-600 dark:[&>svg]:text-violet-300';
+
 export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewStudy }) => {
   const { sessions, subjects, settings, accountName, setActiveTab } = useApp();
 
   const now = new Date();
   const startOfWeek = getStartOfWeek(now);
-
-  // Previous week start & end for comparison
-  const prevWeekStart = new Date(startOfWeek);
-  prevWeekStart.setDate(prevWeekStart.getDate() - 7);
-  const prevWeekEnd = new Date(startOfWeek);
 
   // Today stats
   const todaySessions = sessions.filter((s) => isSameDay(new Date(s.startedAt), now));
@@ -53,27 +44,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewStudy }) 
   const weekSessions = sessions.filter((s) => new Date(s.startedAt) >= startOfWeek);
   const weekSeconds = weekSessions.reduce((acc, curr) => acc + curr.durationSeconds, 0);
 
-  // Previous week stats for percentage comparison
-  const prevWeekSessions = sessions.filter((s) => {
-    const d = new Date(s.startedAt);
-    return d >= prevWeekStart && d < prevWeekEnd;
-  });
-  const prevWeekSeconds = prevWeekSessions.reduce((acc, curr) => acc + curr.durationSeconds, 0);
-
-  const weekGrowth = prevWeekSeconds > 0
-    ? Math.round(((weekSeconds - prevWeekSeconds) / prevWeekSeconds) * 100)
-    : weekSeconds > 0
-    ? 100
-    : 0;
-
   // Total stats
   const totalSeconds = sessions.reduce((acc, curr) => acc + curr.durationSeconds, 0);
-  const totalSessionsCount = sessions.length;
 
   // Daily Goal calculation
   const dailyGoalSeconds = settings.dailyGoalMinutes * 60;
   const goalPercentage = dailyGoalSeconds > 0 ? Math.min(100, Math.round((todaySeconds / dailyGoalSeconds) * 100)) : 0;
-  const goalMet = todaySeconds >= dailyGoalSeconds && dailyGoalSeconds > 0;
 
   // 7-day chart data
   const last7DaysData = Array.from({ length: 7 }).map((_, index) => {
@@ -90,7 +66,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewStudy }) 
 
     return {
       name: `${dayName[0].toUpperCase() + dayName.slice(1, 3)} (${dayDate})`,
-      shortName: dayName.slice(0, 3),
+      shortName: index === 6 ? 'Hoje' : dayName.slice(0, 3),
       horas: dayHours,
       minutos: Math.round(daySec / 60),
     };
@@ -109,11 +85,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewStudy }) 
       }
     });
     const sub = subjects.find((s) => s.id === bestId);
-    return {
-      name: sub?.name || 'Nenhuma',
-      color: sub?.color || '#8b5cf6',
-      totalFormatted: formatSecondsToHuman(maxSec),
-    };
+    return sub?.name || 'Nenhuma';
   })();
 
   // Recent 5 sessions
@@ -125,52 +97,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewStudy }) 
 
   return (
     <div className="space-y-6">
-      {/* Hero Banner: Boas-vindas APREVO */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-950 via-[#262626] to-[#232323] border border-brand-500/25 p-6 sm:p-8 shadow-glow-sm">
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/15 border border-brand-500/25 text-brand-300 text-xs font-semibold mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Organização • Evolução • Conhecimento</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              Bem-vindo, {accountName ?? settings.userName}!
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl leading-relaxed">
-              Você já estudou <span className="text-brand-300 font-bold">{formatSecondsToHuman(todaySeconds)}</span> hoje.
-              {weekGrowth >= 0 ? (
-                <span className="text-emerald-400 font-semibold ml-1">
-                  ↑ +{weekGrowth}% em relação à semana passada.
-                </span>
-              ) : (
-                <span className="text-amber-400 font-semibold ml-1">
-                  ↓ {weekGrowth}% em relação à semana passada.
-                </span>
-              )}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-            <button
-              onClick={() => setActiveTab('timer')}
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-3 rounded-2xl button-primary font-bold text-xs sm:text-sm shadow-glow-sm hover:shadow-glow transition-all"
-            >
-              <Play className="w-4 h-4 fill-current" />
-              <span>Cronômetro</span>
-            </button>
-            <button
-              onClick={onOpenNewStudy}
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#303030] hover:bg-[#3c3c3c] text-slate-200 border border-[#464646] font-semibold text-xs sm:text-sm transition-all"
-            >
-              <BookOpen className="w-4 h-4" />
-              <span>Registrar</span>
-            </button>
-          </div>
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-violet-400/30 bg-gradient-to-r from-violet-50 to-indigo-50 px-5 py-5 dark:from-[#27252e] dark:to-[#28243c]">
+        <h2 className="flex min-w-0 items-center gap-3 text-xl font-bold tracking-tight sm:text-2xl">
+          <GraduationCap className="h-8 w-8 shrink-0 text-violet-600 dark:text-violet-300" />
+          <span className="break-words min-w-0">Bem-vindo, {accountName ?? settings.userName}!</span>
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => setActiveTab('timer')} className="flex min-h-11 items-center gap-2 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-[#fff] hover:bg-indigo-700">
+            <Play size={17} fill="currentColor" /> Cronômetro
+          </button>
+          <button onClick={onOpenNewStudy} className="flex min-h-11 items-center gap-2 rounded-xl border border-violet-400 px-4 text-sm font-semibold hover:bg-violet-500/10">
+            <Pencil size={16} /> Registrar
+          </button>
         </div>
-
-        {/* Ambient decorative glow */}
-        <div className="absolute -top-16 -right-16 w-72 h-72 bg-brand-600/10 rounded-full blur-3xl pointer-events-none" />
-      </div>
+      </section>
 
       {/* Onboarding Callout if 0 subjects */}
       {subjects.length === 0 && (
@@ -195,122 +135,38 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewStudy }) 
         </div>
       )}
 
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Hoje */}
-        <div className="p-5 rounded-2xl bg-[#222222] border border-[#383838] card-hover">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">Tempo Hoje</span>
-            <div className="w-8 h-8 rounded-lg bg-brand-500/10 text-brand-400 flex items-center justify-center">
-              <Clock className="w-4 h-4" />
-            </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[1.65fr_1fr_1fr_1fr]">
+        <section className={cardClass}>
+          <h3 className={metricLabel}><Clock size={20} />Tempo hoje</h3>
+          <p className="mt-3 text-4xl font-bold tracking-tight tabular-nums">{formatSecondsToHMS(todaySeconds)}</p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-1 text-sm text-[var(--text-secondary)]">
+            <span>Meta diária: {formatSecondsToHuman(todaySeconds)} de {formatSecondsToHuman(dailyGoalSeconds)}</span>
+            <b>{goalPercentage}%</b>
           </div>
-          <div className="mt-3">
-            <div className="text-2xl font-bold font-mono text-white tracking-tight">
-              {formatSecondsToHMS(todaySeconds)}
-            </div>
-            <p className="text-xs text-slate-400 mt-1">
-              {todaySessions.length} {todaySessions.length === 1 ? 'sessão realizada' : 'sessões realizadas'}
-            </p>
+          <div role="progressbar" aria-label="Meta diária" aria-valuenow={goalPercentage} aria-valuemin={0} aria-valuemax={100} className="mt-2 h-2.5 overflow-hidden rounded-full bg-[var(--surface-muted)]">
+            <div className="h-full rounded-full bg-violet-500 dark:bg-violet-400" style={{ width: `${goalPercentage}%` }} />
           </div>
-        </div>
-
-        {/* Card 2: Esta Semana */}
-        <div className="p-5 rounded-2xl bg-[#222222] border border-[#383838] card-hover">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">Esta Semana</span>
-            <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
-              <TrendingUp className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="mt-3">
-            <div className="text-2xl font-bold font-mono text-white tracking-tight">
-              {formatSecondsToHuman(weekSeconds)}
-            </div>
-            <p className="text-xs text-slate-400 mt-1">
-              {weekSessions.length} sessões nesta semana
-            </p>
-          </div>
-        </div>
-
-        {/* Card 3: Total Acumulado */}
-        <div className="p-5 rounded-2xl bg-[#222222] border border-[#383838] card-hover">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">Total de Horas</span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-              <Layers className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="mt-3">
-            <div className="text-2xl font-bold font-mono text-white tracking-tight">
-              {(totalSeconds / 3600).toFixed(1)}h
-            </div>
-            <p className="text-xs text-slate-400 mt-1">{totalSessionsCount} sessões no APREVO</p>
-          </div>
-        </div>
-
-        {/* Card 4: Matéria Principal */}
-        <div className="p-5 rounded-2xl bg-[#222222] border border-[#383838] card-hover">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">Disciplina Líder</span>
-            <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center"
-              style={{ backgroundColor: `${topSubject.color}25`, color: topSubject.color }}
-            >
-              <Award className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="mt-3">
-            <div className="text-base font-bold text-white tracking-tight truncate">
-              {topSubject.name}
-            </div>
-            <p className="text-xs text-slate-400 mt-1">
-              {topSubject.name === 'Nenhuma' ? 'Sem registros' : `${topSubject.totalFormatted} estudados`}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Meta Diária Barra Visual */}
-      <div className="p-6 rounded-2xl bg-[#222222] border border-[#383838]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              Meta Diária de Estudos
-              {goalMet && (
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
-                  Concluída 🚀
-                </span>
-              )}
-            </h3>
-            <p className="text-xs text-slate-400">
-              {formatSecondsToHuman(todaySeconds)} estudados de {formatSecondsToHuman(dailyGoalSeconds)} planejados
-            </p>
-          </div>
-          <span className="text-base font-bold font-mono text-brand-300">{goalPercentage}%</span>
-        </div>
-
-        {/* Animated Progress Track */}
-        <div className="w-full h-3 rounded-full bg-[#303030] overflow-hidden p-0.5">
-          <div
-            className={`h-full rounded-full transition-all duration-700 ${
-              goalMet
-                ? 'bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_12px_rgba(16,185,129,0.5)]'
-                : 'bg-gradient-to-r from-brand-600 via-brand-500 to-violet-400 shadow-glow-sm'
-            }`}
-            style={{ width: `${Math.min(100, Math.max(todaySeconds > 0 ? 3 : 0, goalPercentage))}%` }}
-          />
-        </div>
+        </section>
+        {[
+          { label: 'Esta semana', value: formatSecondsToHuman(weekSeconds), icon: CalendarIcon },
+          { label: 'Total de horas', value: `${(totalSeconds / 3600).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}h`, icon: ChartColumn },
+          { label: 'Disciplina líder', value: topSubject, icon: Trophy },
+        ].map(({ label, value, icon: Icon }) => (
+          <section key={label} className={cardClass}>
+            <h3 className={metricLabel}><Icon size={20} />{label}</h3>
+            <p className="mt-5 break-words text-2xl font-bold tracking-tight">{value}</p>
+          </section>
+        ))}
       </div>
 
       {/* 2-Columns: Chart 7 Days + Recent Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-[3fr_2fr] gap-4">
         {/* Left Column: Chart */}
-        <div className="lg:col-span-2 p-6 rounded-2xl bg-[#222222] border border-[#383838] flex flex-col justify-between">
+        <div className="min-w-0 p-5 rounded-2xl bg-[#222222] border border-[#383838] flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-base font-bold text-white">Tempo de Estudo (Últimos 7 dias)</h3>
-              <p className="text-xs text-slate-400">Horas dedicadas diariamente</p>
+              <h3 className="text-base font-bold text-white">Tempo de estudo</h3>
+              <p className="text-xs text-slate-400">Últimos 7 dias</p>
             </div>
             <button
               onClick={() => setActiveTab('stats')}
@@ -323,11 +179,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewStudy }) 
 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={last7DaysData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <BarChart data={last7DaysData} margin={{ top: 22, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="aprevoGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.9} />
-                    <stop offset="100%" stopColor="#6d28d9" stopOpacity={0.3} />
+                    <stop offset="0%" stopColor="#a78bfa" />
+                    <stop offset="100%" stopColor="#8b5cf6" />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#323232" vertical={false} />
@@ -365,8 +221,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewStudy }) 
                   dataKey="horas"
                   fill="url(#aprevoGradient)"
                   radius={[6, 6, 0, 0]}
-                  maxBarSize={40}
-                />
+                  maxBarSize={52}
+                >
+                  <LabelList dataKey="minutos" position="top" fontSize={11} fill="var(--text-secondary)"
+                    formatter={(minutes: number) => minutes > 0 ? formatSecondsToHuman(minutes * 60) : ''} />
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -376,7 +235,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewStudy }) 
         <div className="p-6 rounded-2xl bg-[#222222] border border-[#383838] flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold text-white">Atividades Recentes</h3>
+              <h3 className="text-base font-bold text-white">Atividades recentes</h3>
               <button
                 onClick={() => setActiveTab('studies')}
                 className="text-xs font-medium text-brand-400 hover:text-brand-300 flex items-center gap-1"
@@ -394,17 +253,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onOpenNewStudy }) 
               <div className="space-y-3">
                 {recentSessions.map((session) => {
                   const sub = getSubject(session.subjectId);
-                  const subColor = sub?.color || '#8b5cf6';
+
 
                   return (
                     <div
                       key={session.id}
-                      className="p-3 rounded-xl bg-[#2c2c2c] border border-[#383838] hover:border-[#4c4c4c] transition-all flex items-start gap-3"
+                      className="py-3 border-b border-[var(--border-main)] last:border-0 flex items-center gap-3"
                     >
-                      <div
-                        className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0"
-                        style={{ backgroundColor: subColor }}
-                      />
+                      <BookOpen size={22} className="shrink-0 text-violet-600 dark:text-violet-300" />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold text-white truncate">{session.topic}</p>
                         <p className="text-[11px] text-slate-400 truncate mt-0.5">
