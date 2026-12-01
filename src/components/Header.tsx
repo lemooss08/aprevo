@@ -13,11 +13,13 @@ import {
 import { formatSecondsToHMS } from '../utils/formatters';
 
 interface HeaderProps {
+  isMobileMenuOpen: boolean;
   onOpenMobileMenu: () => void;
   onOpenNewStudyModal: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  isMobileMenuOpen,
   onOpenMobileMenu,
   onOpenNewStudyModal,
 }) => {
@@ -70,8 +72,10 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="flex items-center gap-3">
         <button
           onClick={onOpenMobileMenu}
-          className="md:hidden text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#2c2c2c] transition-colors"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-slate-400 transition-colors hover:bg-[#2c2c2c] hover:text-white md:hidden"
           aria-label="Abrir menu"
+          aria-controls="app-sidebar"
+          aria-expanded={isMobileMenuOpen}
         >
           <Menu className="w-5 h-5" />
         </button>
@@ -95,7 +99,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setActiveTab('timer')}
               className="flex items-center gap-1.5 text-xs font-mono text-brand-300 hover:text-white transition-colors"
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400 motion-safe:animate-ping" />
               <Timer className="w-3.5 h-3.5 text-brand-400" />
               <span className="font-bold">{formatSecondsToHMS(timerSeconds)}</span>
               {currentSubject && (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
@@ -11,9 +11,10 @@ import { TimerView } from './views/TimerView';
 import { StudyLogsView } from './views/StudyLogsView';
 import { CalendarView } from './views/CalendarView';
 import { SubjectsView } from './views/SubjectsView';
-import { StatsView } from './views/StatsView';
 import { GoalsView } from './views/GoalsView';
 import { SettingsView } from './views/SettingsView';
+
+const StatsView = lazy(() => import('./views/StatsView').then(({ StatsView }) => ({ default: StatsView })));
 
 const MainLayout: React.FC = () => {
   const { activeTab } = useApp();
@@ -34,6 +35,7 @@ const MainLayout: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         <Header
+          isMobileMenuOpen={isMobileMenuOpen}
           onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
           onOpenNewStudyModal={() => setIsCreateStudyModalOpen(true)}
         />
@@ -48,14 +50,18 @@ const MainLayout: React.FC = () => {
           )}
           {activeTab === 'calendar' && <CalendarView />}
           {activeTab === 'subjects' && <SubjectsView />}
-          {activeTab === 'stats' && <StatsView />}
+          {activeTab === 'stats' && (
+            <Suspense fallback={<p role="status" className="text-sm text-[var(--text-muted)]">Carregando estatísticas…</p>}>
+              <StatsView />
+            </Suspense>
+          )}
           {activeTab === 'goals' && <GoalsView />}
           {activeTab === 'settings' && <SettingsView />}
         </main>
       </div>
 
       {/* Mobile Bottom Navigation Bar */}
-      <MobileNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
+      <MobileNav isMenuOpen={isMobileMenuOpen} onOpenMenu={() => setIsMobileMenuOpen(true)} />
 
       {/* Modais Globais */}
       <StudyModal

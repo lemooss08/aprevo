@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import {
   LayoutDashboard,
@@ -11,7 +11,6 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  Flame,
   X,
 } from 'lucide-react';
 
@@ -33,6 +32,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setActiveTab,
     isTimerRunning,
   } = useApp();
+
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const closeButton = closeButtonRef.current;
+    if (!isMobileOpen || !closeButton) return;
+    const opener = document.activeElement;
+    const focusFrame = requestAnimationFrame(() => closeButton.focus({ preventScroll: true }));
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || !closeButton.getClientRects().length) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setIsMobileOpen(false);
+      }
+      if (event.key === 'Tab') {
+        const lastItem = closeButton.closest('aside')?.querySelector<HTMLButtonElement>('nav button:last-child');
+        const boundary = event.shiftKey ? closeButton : lastItem;
+        if (document.activeElement !== boundary) return;
+        event.preventDefault();
+        (event.shiftKey ? lastItem : closeButton)?.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      window.removeEventListener('keydown', handleKeyDown);
+      if (opener instanceof HTMLElement) opener.focus();
+    };
+  }, [isMobileOpen, setIsMobileOpen]);
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -62,8 +89,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Main Sidebar Container */}
       <aside
-        className={`fixed md:sticky top-0 left-0 z-40 h-screen transition-all duration-300 ease-in-out border-r border-[#383838] bg-[#1b1b1b] flex flex-col justify-between ${
-          isMobileOpen ? 'translate-x-0 w-64' : '-translate-x-full md:translate-x-0'
+        id="app-sidebar"
+        className={`fixed md:sticky top-0 left-0 z-40 h-dvh overflow-y-auto border-r border-[#383838] bg-[#1b1b1b] flex-col justify-between ${
+          isMobileOpen ? 'flex w-64' : 'hidden md:flex'
         } ${isCollapsed ? 'md:w-20' : 'md:w-64'}`}
       >
         {/* Header / Logo APREVO */}
@@ -96,9 +124,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {/* Mobile close button */}
             <button
+              ref={closeButtonRef}
               onClick={() => setIsMobileOpen(false)}
               aria-label="Fechar menu"
-              className="md:hidden text-slate-400 hover:text-white p-1 rounded-lg"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-400 hover:text-white md:hidden"
             >
               <X className="w-5 h-5" />
             </button>
@@ -115,6 +144,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   key={item.id}
                   onClick={() => handleSelect(item.id)}
                   title={isCollapsed ? item.label : undefined}
+                  aria-label={item.label}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition-all duration-150 relative ${
                     isActive
                       ? 'bg-brand-600/15 text-brand-300 border border-brand-500/30 shadow-sm'
@@ -124,7 +155,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <div className="relative">
                     <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${isActive ? 'text-brand-400' : 'text-slate-400'}`} />
                     {item.hasLiveBadge && (
-                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-brand-500 rounded-full animate-ping" />
+                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-brand-500 rounded-full motion-safe:animate-ping" />
                     )}
                     {item.hasLiveBadge && (
                       <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-brand-500 rounded-full" />
@@ -137,7 +168,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                   {(!isCollapsed || isMobileOpen) && item.hasLiveBadge && (
                     <span className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/30 flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
                       Ativo
                     </span>
                   )}

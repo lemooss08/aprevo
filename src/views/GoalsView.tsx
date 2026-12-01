@@ -251,11 +251,11 @@ export const GoalsView: React.FC = () => {
 
         <form onSubmit={handleSaveGoals} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label htmlFor="goal-daily" className="block text-xs font-semibold text-slate-300 mb-1.5">
               Meta Diária (Minutos)
             </label>
             <div className="relative">
-              <input
+              <input id="goal-daily"
                 type="number"
                 min={10}
                 max={1440}
@@ -271,11 +271,11 @@ export const GoalsView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label htmlFor="goal-weekly" className="block text-xs font-semibold text-slate-300 mb-1.5">
               Meta Semanal (Minutos)
             </label>
             <div className="relative">
-              <input
+              <input id="goal-weekly"
                 type="number"
                 min={30}
                 max={10080}

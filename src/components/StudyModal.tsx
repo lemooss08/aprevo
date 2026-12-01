@@ -97,10 +97,10 @@ export const StudyModal: React.FC<StudyModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
         {/* Matéria */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+          <label htmlFor="study-subject" className="block text-xs font-semibold text-slate-300 mb-1.5">
             Matéria / Disciplina *
           </label>
-          <select
+          <select id="study-subject"
             value={formSubjectId}
             onChange={(e) => setFormSubjectId(e.target.value)}
             required
@@ -116,10 +116,10 @@ export const StudyModal: React.FC<StudyModalProps> = ({
 
         {/* Assunto / Tópico */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+          <label htmlFor="study-topic" className="block text-xs font-semibold text-slate-300 mb-1.5">
             Assunto ou Conteúdo Estudado *
           </label>
-          <input
+          <input id="study-topic"
             type="text"
             value={formTopic}
             onChange={(e) => setFormTopic(e.target.value)}
@@ -132,10 +132,10 @@ export const StudyModal: React.FC<StudyModalProps> = ({
         {/* Tempo Dedicado e Data */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label htmlFor="study-minutes" className="block text-xs font-semibold text-slate-300 mb-1.5">
               Tempo Dedicado (minutos) *
             </label>
-            <input
+            <input id="study-minutes"
               type="number"
               min={1}
               max={1440}
@@ -146,10 +146,10 @@ export const StudyModal: React.FC<StudyModalProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label htmlFor="study-date" className="block text-xs font-semibold text-slate-300 mb-1.5">
               Data do Estudo *
             </label>
-            <input
+            <input id="study-date"
               type="date"
               value={formDate}
               onChange={(e) => setFormDate(e.target.value)}
@@ -161,10 +161,10 @@ export const StudyModal: React.FC<StudyModalProps> = ({
 
         {/* Descrição ou Resumo */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+          <label htmlFor="study-notes" className="block text-xs font-semibold text-slate-300 mb-1.5">
             Descrição ou Resumo dos Conceitos
           </label>
-          <textarea
+          <textarea id="study-notes"
             rows={3}
             value={formNotes}
             onChange={(e) => setFormNotes(e.target.value)}

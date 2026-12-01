@@ -90,7 +90,7 @@ export const TimerView: React.FC = () => {
           {activeTimer ? (
             isTimerRunning ? (
               <span className="flex items-center gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 px-3 py-1 rounded-full">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                <span className="w-2 h-2 rounded-full bg-emerald-400 motion-safe:animate-ping" />
                 Sessão em Andamento
               </span>
             ) : (
@@ -278,11 +278,11 @@ export const TimerView: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Select Matéria */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  <label htmlFor="timer-subject" className="block text-xs font-semibold text-slate-300 mb-1.5">
                     Matéria / Disciplina *
                   </label>
                   <div className="relative">
-                    <select
+                    <select id="timer-subject"
                       value={selectedSubjectId}
                       onChange={(e) => setSelectedSubjectId(e.target.value)}
                       required
@@ -305,10 +305,10 @@ export const TimerView: React.FC = () => {
 
                 {/* Input Conteúdo */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  <label htmlFor="timer-topic" className="block text-xs font-semibold text-slate-300 mb-1.5">
                     Conteúdo ou Assunto *
                   </label>
-                  <input
+                  <input id="timer-topic"
                     type="text"
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
@@ -321,10 +321,10 @@ export const TimerView: React.FC = () => {
 
               {/* Observações Opcionais */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                <label htmlFor="timer-notes" className="block text-xs font-semibold text-slate-300 mb-1.5">
                   Observações (Opcional)
                 </label>
-                <textarea
+                <textarea id="timer-notes"
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}

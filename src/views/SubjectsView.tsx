@@ -184,10 +184,10 @@ export const SubjectsView: React.FC = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label htmlFor="subject-name" className="block text-xs font-semibold text-slate-300 mb-1.5">
               Nome da Matéria *
             </label>
-            <input
+            <input id="subject-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -198,9 +198,9 @@ export const SubjectsView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <p className="block text-xs font-semibold text-slate-300 mb-1.5">
               Cor de Destaque
-            </label>
+            </p>
             <div className="flex items-center gap-2 flex-wrap mb-2">
               {DEFAULT_SUBJECT_COLORS.map(({ name, value }) => (
                 <button
@@ -229,10 +229,10 @@ export const SubjectsView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label htmlFor="subject-description" className="block text-xs font-semibold text-slate-300 mb-1.5">
               Descrição ou Tópicos Principais (Opcional)
             </label>
-            <textarea
+            <textarea id="subject-description"
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}

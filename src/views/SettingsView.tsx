@@ -225,10 +225,10 @@ export const SettingsView: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label htmlFor="settings-daily-goal" className="block text-xs font-semibold text-slate-300 mb-1.5">
               Meta Diária Padrão (Minutos)
             </label>
-            <input
+            <input id="settings-daily-goal"
               type="number"
               min={10}
               max={1440}
